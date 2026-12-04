@@ -1,3 +1,4 @@
+import Link from "next/link";
 import projectsData, { type ProjectArea } from "@/data/projectsData";
 
 export const metadata = { title: "Projects" };
@@ -20,7 +21,11 @@ export default function ProjectsPage() {
               return (
                 <li key={project.title}>
                   <article>
-                    <h3>{url ? <a href={url}>{project.title}</a> : project.title}</h3>
+                    <h3>
+                      {project.detailHref
+                        ? <Link href={project.detailHref}>{project.title}</Link>
+                        : url ? <a href={url}>{project.title}</a> : project.title}
+                    </h3>
                     {project.description && <p>{project.description}</p>}
                   </article>
                 </li>
