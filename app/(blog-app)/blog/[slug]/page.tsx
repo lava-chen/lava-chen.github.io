@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { displayPostDate, getAllSlugs, getPostBySlug, markdownToHtml } from "@/lib/blog";
 
 export function generateStaticParams() {
-  return getAllSlugs().map((slug) => ({ slug }));
+  const slugs = getAllSlugs();
+  // Next's static exporter requires a parameter even when the archive is empty.
+  // The reserved path returns notFound(), never an article or a feed item.
+  return (slugs.length ? slugs : ["__empty"]).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({

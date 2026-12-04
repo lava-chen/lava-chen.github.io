@@ -9,7 +9,8 @@ export default function ProjectsPage() {
     <div className="academic-page">
       <h1>Projects</h1>
       <p className="academic-lead">Selected software and experiments across agent systems and hydrology.</p>
-      {groups.map((heading, index) => (
+      {projectsData.length === 0 && <p className="academic-lead">No projects listed yet.</p>}
+      {groups.filter((area) => projectsData.some((project) => project.area === area)).map((heading, index) => (
         <section className="academic-section" aria-labelledby={`project-area-${index}`} key={heading}>
           <h2 id={`project-area-${index}`}>{heading}</h2>
           <ul className="academic-writing academic-projects">

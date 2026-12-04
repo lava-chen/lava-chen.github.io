@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const exported = (file) => readFileSync(new URL(`../out/${file}`, import.meta.url), "utf8");
@@ -11,7 +11,10 @@ for (const route of ["blog", "research", "projects", "cv", "about"]) {
   assert.ok(exported(`${route}.html`).includes("<main"), `Missing main for ${route}`);
 }
 assert.match(feed, /<rss version="2\.0">/);
-for (const post of readdirSync(new URL("../content/blog/", import.meta.url))) {
+const contentDir = new URL("../content/blog/", import.meta.url);
+const postFiles = existsSync(contentDir) ? readdirSync(contentDir) : [];
+const publishedSlugs = [];
+for (const post of postFiles) {
   if (!/\.mdx?$/.test(post)) continue;
   const source = readFileSync(new URL(`../content/blog/${post}`, import.meta.url), "utf8");
   const slug = post.replace(/\.mdx?$/, "");
@@ -20,9 +23,23 @@ for (const post of readdirSync(new URL("../content/blog/", import.meta.url))) {
   if (isDraft) {
     assert.ok(!archive.includes(`href="${url}"`) && !feed.includes(`${url}</link>`), `Draft leaked: ${slug}`);
   } else {
+    publishedSlugs.push(slug);
     assert.ok(archive.includes(`href="${url}"`), `Missing archive link: ${slug}`);
     assert.ok(feed.includes(`${url}</link>`), `Missing RSS item: ${slug}`);
     assert.ok(exported(`blog/${slug}.html`).includes("<article"), `Missing post: ${slug}`);
   }
 }
+const articleOutput = new URL("../out/blog/", import.meta.url);
+const exportedSlugs = existsSync(articleOutput)
+  ? readdirSync(articleOutput).filter((file) => file.endsWith(".html")).map((file) => file.slice(0, -5))
+  : [];
+const emptyIndex = exportedSlugs.indexOf("__empty");
+if (emptyIndex !== -1 && publishedSlugs.length === 0) {
+  const stub = exported("blog/__empty.html");
+  assert.ok(stub.includes('content="noindex"') && !stub.includes("<article"), "Empty archive fallback exposed content");
+  assert.ok(!home.includes('href="/blog/__empty"') && !archive.includes('href="/blog/__empty"'));
+  exportedSlugs.splice(emptyIndex, 1);
+}
+assert.deepEqual(exportedSlugs.sort(), publishedSlugs.sort(), "Unexpected published article");
+assert.equal((feed.match(/<item>/g) ?? []).length, publishedSlugs.length, "RSS published article count");
 console.log("Static export: home, navigation routes, published posts, and RSS verified.");
