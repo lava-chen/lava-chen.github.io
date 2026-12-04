@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { siteMetadata } from "@/data/siteMetaData";
-import { displayPostDate, getAllPosts } from "@/lib/blog";
+import { displayPostDate, getAllPosts, postSection } from "@/lib/blog";
 
 export default function Home() {
   const posts = getAllPosts().slice(0, 5);
@@ -34,7 +34,7 @@ export default function Home() {
               <li key={post.slug}>
                 <time dateTime={post.date}>{displayPostDate(post.date)}</time>
                 <div>
-                  {post.tags.includes("duya") && <span className="academic-label">Duya</span>}
+                  {postSection(post) && <span className="academic-label">{postSection(post)}</span>}
                   <h3><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3>
                 </div>
               </li>

@@ -19,6 +19,13 @@ export interface BlogPost {
   draft?: boolean;
 }
 
+export function postSection(post: BlogPost): string | undefined {
+  if (post.tags.includes("duya")) return "Duya";
+  if (post.tags.includes("hello") && post.tags.includes("blog")) return "Site notes";
+  if (post.tags.includes("research")) return "Research";
+  return undefined;
+}
+
 function postDate(value: unknown): string {
   if (value instanceof Date && Number.isFinite(value.getTime())) {
     return value.toISOString().slice(0, 10);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { displayPostDate, getAllPosts } from "@/lib/blog";
+import { displayPostDate, getAllPosts, postSection } from "@/lib/blog";
 
 export const metadata = { title: "Blog" };
 
@@ -15,6 +15,7 @@ export default function BlogPage() {
             <li key={post.slug}>
               <time dateTime={post.date}>{displayPostDate(post.date)}</time>
               <article>
+                {postSection(post) && <span className="academic-label">{postSection(post)}</span>}
                 <h2><Link href={`/blog/${post.slug}`}>{post.title}</Link></h2>
                 {post.summary && <p>{post.summary}</p>}
               </article>
