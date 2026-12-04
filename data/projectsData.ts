@@ -3,11 +3,11 @@ import type { Project } from "@/types/server";
 const projectsData: Project[] = [
   {
     type: "self",
-    title: "DUYA",
+    title: "Duya",
     description:
-      "Desktop AI Agent framework (Electron + Vite) with hydrology-domain knowledge base and multi-tool orchestration for autonomous satellite data retrieval and flood warning workflows.",
+      "A local-first microkernel and open harness for durable AI agents, with execution kept separate from agent policy.",
     repo: "lava-chen/duya",
-    builtWith: ["Electron", "Vite", "TypeScript", "Python", "LangChain"],
+    builtWith: ["Rust", "TypeScript"],
     imgSrc: "",
     url: "",
   },

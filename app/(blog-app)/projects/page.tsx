@@ -1,58 +1,26 @@
-import { Metadata } from "next";
-import ProjectCard from "@/components/ui/projects/projectCard";
 import projectsData from "@/data/projectsData";
-import { fetchRepoData } from "@/lib/github.server";
 
-export const metadata: Metadata = {
-  title: "Projects",
-};
+export const metadata = { title: "Projects" };
 
-export default async function Page() {
-  await Promise.all(
-    projectsData.map(async (p) => {
-      if (p.repo && typeof p.repo === "string") {
-        p.repo = await fetchRepoData(p.repo as string);
-      }
-    })
-  );
-  const description = "我开发的开源业余项目";
-  // const workProjects = projectsData.filter(({ type }) => type === "work");
-  const sideProjects = projectsData.filter(({ type }) => type === "self");
-
+export default function ProjectsPage() {
   return (
-    <>
-      <div className="dark:divide-gray divide-y divide-gray-200">
-        <div className="space-y-2 pb-8 pt-6 md:space-y-5">
-          <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
-            Projects
-          </h1>
-          <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-            {description}
-          </p>
-        </div>
-
-        {/* <div className="container py-12">
-          <h3 className="mb-4 text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100">
-            Work
-          </h3>
-          <div className="-m-4 flex flex-wrap">
-            {workProjects.map((project) => (
-              <ProjectCard key={project.title} project={project} />
-            ))}
-          </div>
-        </div> */}
-
-        <div className="container py-12">
-          <h3 className="mb-4 text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100">
-            Personal projects
-          </h3>
-          <div className="-m-4 flex flex-wrap">
-            {sideProjects.map((project) => (
-              <ProjectCard key={project.title} project={project} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    <div className="academic-page">
+      <h1>Projects</h1>
+      <p className="academic-lead">Open-source software and experiments across agent systems and hydrology.</p>
+      <ul className="academic-writing academic-projects">
+        {projectsData.map((project) => {
+          const url = project.url || (typeof project.repo === "string" && project.repo
+            ? `https://github.com/${project.repo}` : null);
+          return (
+            <li key={project.title}>
+              <article>
+                <h2>{url ? <a href={url}>{project.title}</a> : project.title}</h2>
+                {project.description && <p>{project.description}</p>}
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

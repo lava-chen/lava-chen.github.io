@@ -1,7 +1,7 @@
 import "katex/dist/katex.min.css";
 import "@/components/ui/globals.css";
 import type { Metadata } from "next";
-import { lusitana } from "@/components/ui/fonts";
+import Script from "next/script";
 import Header from "@/components/ui/header";
 import { ThemeProviders } from "./theme-provider";
 import SectionContainer from "@/components/ui/SectionContainer";
@@ -12,11 +12,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | Lavachen's Blog",
-    default: "Lavachen's Blog",
+    template: "%s | Lava Chen",
+    default: "Lava Chen | Hydrology, Machine Learning & Agent Systems",
   },
-  description:
-    "Lavachen's Blog where I write about programming, web development, and other topics.",
+  description: siteMetadata.description,
+  metadataBase: new URL(siteMetadata.siteUrl),
+  alternates: { types: { "application/rss+xml": "/rss.xml" } },
 };
 
 export default function RootLayout({
@@ -26,29 +27,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang={siteMetadata.language} suppressHydrationWarning={true}>
-      <meta name="msapplication-TileColor" content="#000000" />
-      <meta
-        name="theme-color"
-        media="(prefers-color-scheme: light)"
-        content="#fff"
-      />
-      <meta
-        name="theme-color"
-        media="(prefers-color-scheme: dark)"
-        content="#000"
-      />
-      <script
-        defer
-        src="https://cloud.umami.is/script.js"
-        data-website-id="75bcfa41-73a0-4fd4-a6fe-4d18220d5c57"
-      ></script>
-      <body
-        className={`${lusitana.className} antialiased bg-white pl-[calc(100vw-100%)] text-black antialiased dark:bg-gray-950 dark:text-white`}
-      >
+      <body className="academic-site antialiased">
+        <a className="academic-skip" href="#main-content">Skip to content</a>
         <ThemeProviders>
           <SectionContainer>
             <Header />
-            <main className="mb-auto ">{children}</main>
+            <main id="main-content">{children}</main>
+            <Script
+              src="https://cloud.umami.is/script.js"
+              data-website-id="75bcfa41-73a0-4fd4-a6fe-4d18220d5c57"
+              strategy="afterInteractive"
+            />
             <Analytics />
             <SpeedInsights />
             <Footer />

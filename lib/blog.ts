@@ -19,6 +19,21 @@ export interface BlogPost {
   draft?: boolean;
 }
 
+function postDate(value: unknown): string {
+  if (value instanceof Date && Number.isFinite(value.getTime())) {
+    return value.toISOString().slice(0, 10);
+  }
+  return typeof value === "string" ? value : "";
+}
+
+export function displayPostDate(date: string): string {
+  const parsed = new Date(date);
+  if (!date || !Number.isFinite(parsed.getTime())) return date;
+  return new Intl.DateTimeFormat("en", {
+    year: "numeric", month: "short", day: "2-digit", timeZone: "UTC",
+  }).format(parsed);
+}
+
 function readPostFile(slug: string) {
   const mdPath = path.join(contentDir, `${slug}.md`);
   const mdxPath = path.join(contentDir, `${slug}.mdx`);
@@ -43,7 +58,7 @@ export function getAllPosts(): BlogPost[]  {
       slug: file.replace(/\.mdx?$/, ""),
       title:
         typeof data.title === "string" ? data.title : file,
-      date: typeof data.date === "string" ? data.date : "",
+      date: postDate(data.date),
       tags: Array.isArray(data.tags) ? data.tags : [],
       summary:
         typeof data.summary === "string" ? data.summary : undefined,
@@ -52,15 +67,11 @@ export function getAllPosts(): BlogPost[]  {
   });
   return posts
     .filter((p) => !p.draft)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
 export function getAllSlugs(): string[] {
-  if (!fs.existsSync(contentDir)) return [];
-  return fs
-    .readdirSync(contentDir)
-    .filter((f) => /\.mdx?$/.test(f))
-    .map((f) => f.replace(/\.mdx?$/, ""));
+  return getAllPosts().map((post) => post.slug);
 }
 
 /** 获取单篇文章的 frontmatter 与原始 Markdown 正文。 */
@@ -71,7 +82,7 @@ export function getPostBySlug(slug: string) {
   return {
     slug,
     title: typeof data.title === "string" ? data.title : slug,
-    date: typeof data.date === "string" ? data.date : "",
+    date: postDate(data.date),
     tags: Array.isArray(data.tags) ? data.tags : [],
     summary:
       typeof data.summary === "string" ? data.summary : undefined,

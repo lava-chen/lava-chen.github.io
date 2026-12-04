@@ -1,13 +1,13 @@
 export const siteMetadata = {
-  title: "Chen Xuanyu | Physics-constrained DL for Precipitation",
+  title: "Lava Chen",
   author: "Chen Xuanyu",
-  headerTitle: "Chen Xuanyu",
-  description: "Undergraduate at Hohai University researching ML/DL for hydrology and precipitation nowcasting. Building DUYA, an AI Agent framework.",
+  headerTitle: "Lava Chen",
+  description: "Lava Chen is an undergraduate researcher at Hohai University working on hydrology, machine learning, and agent systems.",
   language: "en-us",
   occupation: "Undergraduate Researcher",
   school: "Hohai University",
   theme: "light", // system, dark or light
-  siteUrl: "https://lavachen.org",
+  siteUrl: "https://lavachen.xyz",
   siteRepo: "https://github.com/lava-chen/lava-chen.github.io",
   siteLogo: `${process.env.BASE_PATH || ""}/static/images/logo.png`,
   socialBanner: `${process.env.BASE_PATH || ""}/static/images/twitter-card.png`,

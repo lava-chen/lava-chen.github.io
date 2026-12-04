@@ -1,19 +1,30 @@
-# Blog built with Next.js
+# Lava Chen
 
----
+Personal academic site and blog about hydrology, machine learning, and agent systems.
 
-This blog is inspired by [timlrx's tailwind-nextjs-starter-blog](https://github.com/timlrx/tailwind-nextjs-starter-blog). While the original project is an excellent starting point, I wanted to build a blog that allows for blog posts to be uploaded directly through the website, instead of managing posts via Git, which felt a bit too complex for my needs.
+## Development
 
-To achieve this, I decided to move away from using the content-layer component and instead built an admin backend to manage blog posts.
+Use Node.js 24 and the pnpm version specified in `package.json`.
 
-## Project Highlights:
-- Built with Next.js and Tailwind CSS: Leveraging the power of Next.js for server-side rendering and Tailwind CSS for rapid UI development.
-- Custom Blog Management System: Instead of adding posts manually through Git, this project includes a simple and intuitive backend for uploading and managing blog content.
-- First Project with React and Next.js: This is my first experience writing frontend code with React and Next.js, so the code might not be perfect. But I’m committed to improving it over time.
-## Goals:
-- Continuous Improvement: While the project may not be perfect, I aim to improve it to the best of my ability. I welcome suggestions and contributions from others.
-- Sharing Knowledge: My hope is that this project can be a useful resource for others planning to build a blog website, especially those looking for a simple and user-friendly backend to manage their posts.
-- Feel free to explore the project, **suggest improvements, or help me correct any mistakes in the code**. It would be a great honor!
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm build
+node scripts/verify-export.mjs
+```
 
-## Live Blog:
-Check out the live version of the blog at https://lavachen.xyz.
+Write posts in `content/blog/<slug>.md` with `title`, `date`, `tags`, and an optional
+`summary` and `draft: true`. Published posts appear in the archive and RSS feed.
+Markdown supports tables, code blocks, and LaTeX.
+
+## Deployment
+
+- GitHub Actions builds and verifies the static export on pull requests, `site/**`
+  branches, and `main`. The GitHub Pages workflow also serves the existing custom
+  domain [lavachen.xyz](https://lavachen.xyz).
+- The static export requires no database or private API token. If the repository
+  is linked to Vercel in the future, use the same install, build and verification
+  commands there. Domain migration is separate from a normal content release.
+
+The academic layout draws on [AstroPaper](https://astro-paper.pages.dev/) while
+keeping the original Next.js application and article URLs.
