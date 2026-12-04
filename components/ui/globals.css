@@ -87,12 +87,50 @@ body {
 .academic-site :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .academic-skip { position: absolute; top: .5rem; left: .5rem; z-index: 5; padding: .7rem 1rem; transform: translateY(-150%); background: var(--paper); }
 .academic-skip:focus { transform: none; }
-.academic-header, .academic-footer { display: flex; justify-content: space-between; align-items: center; gap: .65rem 1.5rem; flex-wrap: wrap; }
-.academic-header { padding: 1.3rem 0; border-bottom: 1px solid var(--rule); }
-.academic-brand { font: 600 1.35rem/1.2 var(--editorial); }
-.academic-header-links, .academic-header nav, .academic-footer nav { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.2rem; }
-.academic-header nav a { display: inline-flex; align-items: center; min-height: 2.2rem; }
-.academic-header-links, .academic-footer { font-size: .9rem; color: var(--subtle); }
+/* Equal side tracks keep the navigation centered regardless of icon widths. */
+.academic-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: .9rem clamp(1rem, 3vw, 2.25rem);
+}
+.academic-brand {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: .5rem;
+  font: 500 1.15rem/1.2 var(--editorial);
+  white-space: nowrap;
+}
+.academic-primary-nav, .academic-social-nav, .academic-footer nav {
+  display: flex;
+  align-items: center;
+}
+.academic-primary-nav {
+  grid-column: 2;
+  gap: clamp(.9rem, 2.7vw, 2rem);
+  padding: 0 .5rem;
+  border-bottom: 1px solid var(--rule);
+  font: 500 1rem/1.3 var(--editorial);
+}
+.academic-primary-nav a, .academic-social-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.6rem;
+}
+.academic-social-nav {
+  grid-column: 3;
+  justify-self: end;
+  gap: .15rem;
+  color: var(--subtle);
+}
+.academic-social-nav a { justify-content: center; min-width: 2.6rem; }
+.academic-social-nav svg { width: 1rem; height: 1rem; fill: currentColor; }
+.academic-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .65rem 1.5rem; font-size: .9rem; color: var(--subtle); }
+.academic-footer nav { flex-wrap: wrap; column-gap: 1.2rem; }
+.academic-footer nav > div { margin-right: 0; }
+.academic-footer [role="menu"] { bottom: calc(100% + .4rem); margin-top: 0; transform-origin: bottom right; }
 .academic-home, .academic-page { padding-top: clamp(2rem, 7vw, 4.7rem); }
 .academic-home h1, .academic-page h1 { font: 500 clamp(2.55rem, 6.7vw, 5.2rem)/1.02 var(--editorial); letter-spacing: -.04em; }
 .academic-kicker, .academic-label { font-size: .71rem; letter-spacing: .13em; text-transform: uppercase; color: var(--accent); font-weight: 650; }
@@ -118,8 +156,10 @@ body {
 .academic-footer { margin: clamp(3.5rem, 9vw, 6rem) 0 0; padding: 1.05rem 0 1.6rem; border-top: 1px solid var(--rule); }
 @media (max-width: 36rem) {
   .academic-shell { width: calc(100% - 2rem); }
-  .academic-header-links { width: 100%; justify-content: space-between; gap: .3rem; }
-  .academic-header nav { column-gap: .8rem; }
+  .academic-header { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .4rem; }
+  .academic-brand { grid-column: 1; grid-row: 1; }
+  .academic-social-nav { grid-column: 2; grid-row: 1; }
+  .academic-primary-nav { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
   .academic-writing li { grid-template-columns: 1fr; gap: .1rem; }
   .academic-threads { grid-template-columns: 1fr; }
 }
@@ -130,4 +170,3 @@ body {
 .academic-article .prose { max-width: 70ch; overflow-wrap: anywhere; }
 .academic-article :is(pre,.katex-display) { overflow-x: auto; }
 .academic-back { display: inline-block; margin-bottom: .9rem; color: var(--accent); font-size: .9rem; }
-.academic-header-links > div { margin-right: 0; }

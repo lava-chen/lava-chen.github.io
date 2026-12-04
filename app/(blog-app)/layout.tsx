@@ -30,8 +30,8 @@ export default function RootLayout({
       <body className="academic-site antialiased">
         <a className="academic-skip" href="#main-content">Skip to content</a>
         <ThemeProviders>
+          <Header />
           <SectionContainer>
-            <Header />
             <main id="main-content">{children}</main>
             <Script
               src="https://cloud.umami.is/script.js"
