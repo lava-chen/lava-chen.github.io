@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { displayPostDate, getAllSlugs, getPostBySlug, markdownToHtml } from "@/lib/blog";
+import { displayPostDate, getAllSlugs, getPostBySlug, renderPostMarkdown } from "@/lib/blog";
 
 export function generateStaticParams() {
   const slugs = getAllSlugs();
@@ -32,41 +32,61 @@ export default async function PostPage({
   const post = getPostBySlug(slug);
   if (!post || post.draft) notFound();
 
-  const html = await markdownToHtml(post.content);
+  const { html, headings } = await renderPostMarkdown(post.content);
+  const zh = post.language.startsWith("zh");
+  const titleSplit = zh ? post.title.indexOf("：") : -1;
+  const showToc = headings.length >= 3;
+  const tocLabel = zh ? "本文目录" : "On this page";
+  const outline = (
+    <ol>
+      {headings.map(({ id, label }) => (
+        <li key={id}><a href={`#${encodeURIComponent(id)}`}>{label.replace(/^[一二三四五六七八九十]+、/, "")}</a></li>
+      ))}
+    </ol>
+  );
 
   return (
-    <article className="academic-page academic-article">
-      <header className="mb-8">
-        <Link className="academic-back" href="/blog">← Blog</Link>
-        <h1>
-          {post.title}
-        </h1>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
+    <article className="academic-page academic-article" lang={post.language}>
+      <header className="reading-header">
+        <Link className="academic-back" href="/blog">{zh ? "← 博客" : "← Blog"}</Link>
+        <div className="reading-meta">
+          <span>Lava Chen</span>
           <time dateTime={post.date}>{displayPostDate(post.date)}</time>
-          {post.xUrl && (
-            <a className="underline underline-offset-4 hover:text-primary-500" href={post.xUrl} lang="zh-CN">
-              在 X 上讨论 ↗
-            </a>
-          )}
-          {post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium uppercase text-primary-500 dark:bg-gray-800"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
+          {post.xUrl && <a href={post.xUrl} lang="zh-CN">在 X 上讨论 ↗</a>}
         </div>
+        <h1>
+          {titleSplit > 0 ? (
+            <>
+              <span>{post.title.slice(0, titleSplit + 1)}</span>
+              <span>{post.title.slice(titleSplit + 1)}</span>
+            </>
+          ) : post.title}
+        </h1>
+        {post.summary && <p className="reading-deck">{post.summary}</p>}
       </header>
 
-      <div
-        className="prose max-w-none prose-gray dark:prose-invert"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <div className="reading-layout">
+        {showToc && (
+          <>
+            <aside className="reading-aside">
+              <nav aria-label={tocLabel}>
+                <p>{tocLabel}</p>
+                {outline}
+              </nav>
+            </aside>
+            <details className="reading-mobile-toc">
+              <summary>{tocLabel}</summary>
+              <nav aria-label={tocLabel}>{outline}</nav>
+            </details>
+          </>
+        )}
+        <div className="prose reading-body" dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
+
+      <footer className="reading-footer">
+        <Link href="/blog">{zh ? "← 返回博客" : "← All posts"}</Link>
+        {post.tags.length > 0 && <span>{post.tags.join("  ·  ")}</span>}
+      </footer>
     </article>
   );
 }

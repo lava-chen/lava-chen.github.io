@@ -7,6 +7,7 @@ import remarkMath from "remark-math";
 import remarkRehype from "remark-rehype";
 import rehypeKatex from "rehype-katex";
 import rehypeStringify from "rehype-stringify";
+import GithubSlugger from "github-slugger";
 
 const contentDir = path.join(process.cwd(), "content", "blog");
 
@@ -94,6 +95,9 @@ export function getPostBySlug(slug: string) {
     summary:
       typeof data.summary === "string" ? data.summary : undefined,
     draft: Boolean(data.draft),
+    language: typeof data.language === "string" && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(data.language)
+      ? data.language
+      : "en",
     xUrl: typeof data.xUrl === "string" && /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/.test(data.xUrl)
       ? data.xUrl
       : undefined,
@@ -101,14 +105,60 @@ export function getPostBySlug(slug: string) {
   };
 }
 
-/** 将 Markdown 正文渲染为 HTML 字符串（支持 GFM 与 KaTeX 数学公式）。 */
-export async function markdownToHtml(markdown: string): Promise<string> {
+type HtmlNode = {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  children?: HtmlNode[];
+  value?: string;
+};
+
+function plainText(node: HtmlNode): string {
+  if (node.type === "text") return node.value ?? "";
+  if (node.tagName === "img") return String(node.properties?.alt ?? "");
+  return node.children?.map(plainText).join("") ?? "";
+}
+
+/** Render trusted Markdown through the existing pipeline, without enabling raw HTML. */
+export async function renderPostMarkdown(markdown: string) {
+  const headings: { id: string; label: string }[] = [];
+  const slugs = new GithubSlugger();
   const file = await remark()
     .use(remarkGfm)
     .use(remarkMath)
     .use(remarkRehype)
+    .use(() => (tree: HtmlNode) => {
+      tree.children = tree.children?.map((node, index, children) => {
+        if (node.tagName === "h2" || node.tagName === "h3") {
+          const label = plainText(node).trim();
+          if (label) {
+            const id = slugs.slug(label) || slugs.slug("section");
+            node.properties = { ...node.properties, id };
+            if (node.tagName === "h2") headings.push({ id, label });
+          }
+        }
+        const image = node.tagName === "p" && node.children?.length === 1 ? node.children[0] : undefined;
+        if (image?.tagName === "img") {
+          const { title, ...properties } = image.properties ?? {};
+          const isLead = !children.slice(0, index).some((sibling) => sibling.type === "element");
+          image.properties = { ...properties, decoding: "async", loading: isLead ? "eager" : "lazy" };
+          const caption: HtmlNode[] = typeof title === "string" && title.trim() ? [{
+            type: "element", tagName: "figcaption", properties: {}, children: [{ type: "text", value: title }],
+          }] : [];
+          return { type: "element", tagName: "figure", properties: { className: [isLead ? "reading-cover" : "reading-figure"] }, children: [image, ...caption] };
+        }
+        if (node.tagName === "table") {
+          return {
+            type: "element", tagName: "div",
+            properties: { className: ["reading-table"], role: "region", ariaLabel: "Table", tabIndex: 0 },
+            children: [node],
+          };
+        }
+        return node;
+      });
+    })
     .use(rehypeKatex)
     .use(rehypeStringify)
     .process(markdown);
-  return String(file);
+  return { html: String(file), headings };
 }

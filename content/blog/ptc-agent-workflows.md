@@ -1,6 +1,7 @@
 ---
 title: "PTC 不是为了省 Token：从工具调用到「Agent 生产工作流」"
 date: 2026-12-09
+language: zh-CN
 tags: [duya, agents, ptc, automation]
 summary: "模型负责理解规则，代码负责确定性执行。PTC 更值得关注的地方，是它能把一次性的 Agent 编排变成可复用的工作流。"
 xUrl: "https://x.com/ChenY93275/status/2130648990282830218"
@@ -38,16 +39,16 @@ PTC 的做法很直接：不让 Agent 通过 JSON 一次次调用工具，而是
 
 拿一个典型的财务场景来说：100 家门店每天交一份 Excel 销售表，需要校验完整性、统计销售额、筛异常并汇总。
 
-![传统 Agent：读文件、校验、统计、生成报表，每个步骤都要调用模型](/blog/ptc-agent-workflows/traditional-agent.webp)
+![传统 Agent：读文件、校验、统计、生成报表，每个步骤都要调用模型](/blog/ptc-agent-workflows/traditional-agent.webp "01 · 传统 Agent 每执行一个步骤，都要回到模型做下一步判断。")
 
 - **传统 Agent**：反复调工具读表、看列名、筛数据，大量原始行直接灌进上下文，又慢又贵。
 
-![传统 RPA：由人工提前定义读取、校验、统计和生成报表的流程](/blog/ptc-agent-workflows/traditional-rpa.webp)
+![传统 RPA：由人工提前定义读取、校验、统计和生成报表的流程](/blog/ptc-agent-workflows/traditional-rpa.webp "02 · 传统 RPA 把所有步骤提前写进固定流程。")
 
 - **传统 RPA**：脚本跑得很快，但第二天业务方只要改一下统计口径，整条流水线就得返工。
 - **PTC**：模型只负责理解口径、看清表结构、写出处理脚本；遍历 100 个文件、校验、聚合全交给代码执行，中间不再反复呼叫模型。
 
-![PTC：模型理解并编写脚本，程序完成各步骤，模型检查最后结果](/blog/ptc-agent-workflows/programmatic-tools.webp)
+![PTC：模型理解并编写脚本，程序完成各步骤，模型检查最后结果](/blog/ptc-agent-workflows/programmatic-tools.webp "03 · PTC 让模型写流程，程序执行，模型只验收结果。")
 
 **我们真正需要大模型理解的，是如何处理数据，而不是让大模型亲自处理每一条数据。**
 
@@ -55,7 +56,7 @@ PTC 的本质，是把 Agent 的**认知过程**与**确定性执行**拆开了�
 
 ## 二、为什么三类完全不同的公司，都在推 PTC？
 
-让模型写代码调工具并不是新概念（2024 年的 CodeAct 和后来的 smolagents 都做过探索），但从 2025 年底到 2026 年，这件事明显从论文走向了主流产品。从 Codex、Pi、Goose 到各家云平台，整个生态都在往「用代码组合工具」收敛。
+让模型写代码调工具并不是新概念（2024 年的 [CodeAct](https://arxiv.org/abs/2402.01030) 和后来的 [smolagents](https://huggingface.co/docs/smolagents/index) 都做过探索），但从 2025 年底到 2026 年，这件事明显从论文走向了主流产品。从 Codex、Pi、Goose 到各家云平台，整个生态都在往「用代码组合工具」收敛。
 
 更有意思的是，推动这件事的三类公司处于完全不同的生态位。如果只把 PTC 看作「省 Token 技巧」，就低估了它背后的商业逻辑：
 
@@ -67,7 +68,7 @@ PTC 的本质，是把 Agent 的**认知过程**与**确定性执行**拆开了�
 
 ### 2. 云基础设施（Cloudflare）：争夺智能衍生出的动态计算需求
 
-![一组短生命周期的隔离执行环境，承载大量独立脚本](/blog/ptc-agent-workflows/dynamic-compute.webp)
+![一组短生命周期的隔离执行环境，承载大量独立脚本](/blog/ptc-agent-workflows/dynamic-compute.webp "04 · 短生命周期的隔离执行环境，可以并发承载大量脚本。")
 
 Cloudflare 不训大模型，却是推广 Code Mode 最积极的公司之一。因为 Agent 正在改写软件的生命周期：
 
@@ -80,7 +81,9 @@ Cloudflare 不训大模型，却是推广 Code Mode 最积极的公司之一。�
 
 ### 3. Harness 工程（MiniMax Code 等）：同一个模型，换套执行方式就是降维打击
 
-2026 年 12 月 MiniMax 发布的 Harness 技术报告里有一个很说明问题的实验：同样用 M4 模型跑 230 项任务，在 8 种 Coding Harness 上，默认启用 PTC（配合上下文管理、前缀缓存和工具搜索）的 MiniMax Code 拿到了接近 Claude Code 的效果，**Token 消耗却降低了约 57%**。
+2026 年 12 月 MiniMax 发布的 [Harness 技术报告](https://github.com/MiniMax-AI/minimax-code/blob/main/docs/MiniMax_Code_Technical_Report.pdf)里有一个很说明问题的实验：同样用 M4 模型跑 230 项任务，在 8 种 Coding Harness 上，默认启用 PTC（配合上下文管理、前缀缓存和工具搜索）的 MiniMax Code 拿到了接近 Claude Code 的效果，**相比 Claude Code，平均每项任务少用约 57% 的 Token**。
+
+这个数字来自整套 Harness 的对比，不能单独归因于 PTC。
 
 这打破了一个惯性思维：过去 Agent 不够强就换大参数模型，太贵就换小模型；现在多了第三条路——**不换模型权重，重写执行机制。** 这正是 Harness Engineering 独立成一门工程方向的价值。
 
@@ -98,7 +101,7 @@ Cloudflare 不训大模型，却是推广 Code Mode 最积极的公司之一。�
 
 完全可以把这段经过验证的脚本沉淀下来，变成可复用的确定性程序。**只有当业务口径变了、或者遇到脚本兜不住的异常时，才重新唤醒 Agent 来修改和维护它。**
 
-![工作流循环：Agent 理解任务，生成并验证程序；程序每天执行，规则变化或发生异常时才再次唤醒 Agent](/blog/ptc-agent-workflows/reusable-workflow.webp)
+![工作流循环：Agent 理解任务，生成并验证程序；程序每天执行，规则变化或发生异常时才再次唤醒 Agent](/blog/ptc-agent-workflows/reusable-workflow.webp "05 · 验证通过的脚本每天运行；遇到规则变化或异常，再唤醒 Agent。")
 
 高频、稳定、涉及资金的核心链路依然需要经过审核的确定性工作流，但 Agent 的角色变了——它从亲力亲为的「执行者」，升级成了自动化程序的**生产者与维护者**。从一次性 PTC 脚本，演进到带版本管理、权限约束和审计记录的自动化资产，这或许才是 Agent 与 RPA 真正融合的终点。
 
@@ -121,7 +124,7 @@ PTC 也许只是演进过程中的一站，但它已经指明了一个很明确�
 
 ## 参考资料
 
-- Anthropic — [*Introducing advanced tool use*](https://www.anthropic.com/engineering/advanced-tool-use)
+- Anthropic — [*Introducing advanced tool use*](https://www.anthropic.com/research/advanced-tool-use)
 - OpenAI — [*Programmatic Tool Calling*](https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling)
 - Cloudflare — [*Code Mode*](https://blog.cloudflare.com/code-mode/) / [*Dynamic Workers*](https://developers.cloudflare.com/dynamic-workers/) / [*Dynamic Workflows*](https://developers.cloudflare.com/workflows/)
-- MiniMax — *MiniMax Code: Harness Engineering for Agent Efficiency*
+- MiniMax — [*MiniMax Code: Harness Engineering for Agent Efficiency*](https://github.com/MiniMax-AI/minimax-code/blob/main/docs/MiniMax_Code_Technical_Report.pdf)
