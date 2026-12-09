@@ -9,6 +9,13 @@ export function generateStaticParams() {
   return (slugs.length ? slugs : ["__empty"]).map((slug) => ({ slug }));
 }
 
+function linkedTranslation(post: NonNullable<ReturnType<typeof getPostBySlug>>) {
+  const alternate = post.translation ? getPostBySlug(post.translation) : null;
+  return alternate && !alternate.draft && alternate.translation === post.slug && alternate.language !== post.language
+    ? alternate
+    : null;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -17,9 +24,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post || post.draft) return {};
+  const alternate = linkedTranslation(post);
+  const canonical = `/blog/${post.slug}`;
   return {
     title: post.title,
     description: post.summary,
+    alternates: {
+      canonical,
+      ...(alternate ? { languages: { [post.language]: canonical, [alternate.language]: `/blog/${alternate.slug}` } } : {}),
+    },
   };
 }
 
@@ -34,6 +47,7 @@ export default async function PostPage({
 
   const { html, headings } = await renderPostMarkdown(post.content);
   const zh = post.language.startsWith("zh");
+  const alternate = linkedTranslation(post);
   const titleSplit = zh ? post.title.indexOf("：") : -1;
   const showToc = headings.length >= 3;
   const tocLabel = zh ? "本文目录" : "On this page";
@@ -52,7 +66,12 @@ export default async function PostPage({
         <div className="reading-meta">
           <span>Lava Chen</span>
           <time dateTime={post.date}>{displayPostDate(post.date)}</time>
-          {post.xUrl && <a href={post.xUrl} lang="zh-CN">在 X 上讨论 ↗</a>}
+          {alternate && (
+            <Link href={`/blog/${alternate.slug}`} hrefLang={alternate.language} lang={alternate.language}>
+              {alternate.language.startsWith("zh") ? "中文原版" : "Read in English"}
+            </Link>
+          )}
+          {post.xUrl && <a href={post.xUrl}>{zh ? "在 X 上讨论 ↗" : "Discuss on X ↗"}</a>}
         </div>
         <h1>
           {titleSplit > 0 ? (

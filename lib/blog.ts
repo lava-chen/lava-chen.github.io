@@ -98,6 +98,9 @@ export function getPostBySlug(slug: string) {
     language: typeof data.language === "string" && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(data.language)
       ? data.language
       : "en",
+    translation: typeof data.translation === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.translation)
+      ? data.translation
+      : undefined,
     xUrl: typeof data.xUrl === "string" && /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/.test(data.xUrl)
       ? data.xUrl
       : undefined,

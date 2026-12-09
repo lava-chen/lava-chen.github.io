@@ -2,6 +2,7 @@
 title: "PTC 不是为了省 Token：从工具调用到「Agent 生产工作流」"
 date: 2026-12-09
 language: zh-CN
+translation: ptc-agent-workflows-en
 tags: [duya, agents, ptc, automation]
 summary: "模型负责理解规则，代码负责确定性执行。PTC 更值得关注的地方，是它能把一次性的 Agent 编排变成可复用的工作流。"
 xUrl: "https://x.com/ChenY93275/status/2130648990282830218"
