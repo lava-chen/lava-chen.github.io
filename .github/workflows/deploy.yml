@@ -5,6 +5,11 @@ on:
     branches: [main, "site/**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      distribution_slug:
+        description: "Optional blog slug to prepare again after deploy"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -46,3 +51,37 @@ jobs:
       - name: Deploy existing domain on GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  distribution:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.distribution_slug != '')
+    needs: pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Prepare distribution drafts
+        id: prepare
+        env:
+          POST_SLUG: ${{ inputs.distribution_slug }}
+          BASE_COMMIT: ${{ github.event.before }}
+        run: |
+          if [ -n "$POST_SLUG" ]; then
+            node scripts/prepare-distribution.mjs --slug "$POST_SLUG"
+          else
+            node scripts/prepare-distribution.mjs --base "$BASE_COMMIT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.prepare.outputs.has_packs == 'true'
+        with:
+          name: blog-distribution
+          path: .distribution/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

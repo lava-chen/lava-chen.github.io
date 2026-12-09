@@ -4,6 +4,26 @@ date: 2026-12-09
 tags: [duya, agents, ptc, automation]
 summary: "模型负责理解规则，代码负责确定性执行。PTC 更值得关注的地方，是它能把一次性的 Agent 编排变成可复用的工作流。"
 xUrl: "https://x.com/ChenY93275/status/2130648990282830218"
+distribution:
+  published:
+    xiaohongshu: true
+    wechat: true
+  linkedin: |
+    If an agent solved the same reporting task yesterday, why should it have to reason through it again today?
+
+    Imagine 100 stores sending spreadsheets every morning. The model should figure out the rules. A script should validate, aggregate, and flag exceptions. Once verified, that script can run tomorrow without calling the model at all.
+
+    That's what interests me about Programmatic Tool Calling. It's less about saving tokens than about turning an agent's one-off work into a reusable process.
+
+    I wrote about this while building Duya.
+  x: |
+    PTC 不是为了省 Token。100 家门店交 Excel 时，模型应该理解统计口径，代码负责执行。只要规则没变，明天就不必再问一次模型。
+  xiaohongshu: |
+    100 家门店每天交一张 Excel，真的要让 AI 一张张读吗？
+
+    我的想法是：让 AI 学会业务口径，写出能验证的脚本。后面每天自动跑；只有规则变了、脚本处理不了，再找 AI。
+
+    这就是我在做 Duya 时对 PTC（程序化工具调用）的一个理解：AI 的价值不只在帮你做事，也在帮你留下能反复使用的流程。
 ---
 
 ![钢笔笔尖伸向黄色方块，黑色线条在笔尖周围散开](/blog/ptc-agent-workflows/cover.webp)
