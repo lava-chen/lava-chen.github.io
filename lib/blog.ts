@@ -94,6 +94,9 @@ export function getPostBySlug(slug: string) {
     summary:
       typeof data.summary === "string" ? data.summary : undefined,
     draft: Boolean(data.draft),
+    xUrl: typeof data.xUrl === "string" && /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/.test(data.xUrl)
+      ? data.xUrl
+      : undefined,
     content,
   };
 }

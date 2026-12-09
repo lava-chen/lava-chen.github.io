@@ -41,8 +41,13 @@ export default async function PostPage({
         <h1>
           {post.title}
         </h1>
-        <div className="mt-4 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
           <time dateTime={post.date}>{displayPostDate(post.date)}</time>
+          {post.xUrl && (
+            <a className="underline underline-offset-4 hover:text-primary-500" href={post.xUrl} lang="zh-CN">
+              在 X 上讨论 ↗
+            </a>
+          )}
           {post.tags.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {post.tags.map((tag) => (
